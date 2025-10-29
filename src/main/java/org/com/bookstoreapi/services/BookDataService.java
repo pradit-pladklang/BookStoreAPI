@@ -5,6 +5,8 @@ import org.com.bookstoreapi.model.db.BookData;
 import org.com.bookstoreapi.model.dto.BookDataDTO;
 import org.com.bookstoreapi.repository.BookDataRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Calendar;
@@ -28,8 +30,10 @@ public class BookDataService {
         bookDataRepo.save(bookData);
     }
 
-    public List<BookDataDTO> getBooksByAuthor(String author) {
+    public List<BookDataDTO> getBooksByAuthor(String author, int maxResult) {
+        // Set Pageable and limit result
+        Pageable pageable = PageRequest.of(0, maxResult);
         // Call Mapper to convert Entity to DTO
-        return bookMapper.toBookDataDTOList(bookDataRepo.findByAuthor(author));
+        return bookMapper.toBookDataDTOList(bookDataRepo.findByAuthor(author, pageable));
     }
 }

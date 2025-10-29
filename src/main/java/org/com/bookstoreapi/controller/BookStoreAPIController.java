@@ -21,32 +21,34 @@ public class BookStoreAPIController {
     private BookStoreAPIValidation bookStoreAPIValidation;
 
     @GetMapping
-    public Object getBooks(@RequestParam String author) {
+    public Object getBooks(@RequestParam String author,
+                           @RequestParam(defaultValue = "10") int maxResult) {
         System.out.println("Author: " + author);
 
-        BookDataResponseDTO bookDataResponseDTO = new BookDataResponseDTO();
+        BookDataResponseDTO responseDTO = new BookDataResponseDTO();
         try {
-            // Call Service to get books by author
-            List<BookDataDTO> bookDataDTOList = bookDataService.getBooksByAuthor(author);
+            // Call Service to get books by author and limit result
+            List<BookDataDTO> bookDataDTOList = bookDataService.getBooksByAuthor(author, maxResult);
             if (bookDataDTOList != null && !bookDataDTOList.isEmpty()) {
                 // Set Response body
-                bookDataResponseDTO.setBookDataDTOList(bookDataDTOList);
-                bookDataResponseDTO.setCode(ResponseCode.SUCCESS.getCode());
-                bookDataResponseDTO.setMessage("Search Successful");
+                responseDTO.setBookDataDTOList(bookDataDTOList);
+                responseDTO.setCode(ResponseCode.SUCCESS.getCode());
+                responseDTO.setMessage("Search Successful");
             } else {
                 // Set Response Code and Message if no books found
-                bookDataResponseDTO.setCode(ResponseCode.NOT_FOUND.getCode());
-                bookDataResponseDTO.setMessage("No Books Found");
+                responseDTO.setCode(ResponseCode.NOT_FOUND.getCode());
+                responseDTO.setMessage("No Books Found");
             }
             assert bookDataDTOList != null;
             System.out.println("Book Data List: " + bookDataDTOList.size());
         } catch (Exception e) {
             // Set Response Code and Message if any exception occurs
-            bookDataResponseDTO.setCode(ResponseCode.FAILURE.getCode());
-            bookDataResponseDTO.setMessage(e.getMessage());
+            responseDTO.setCode(ResponseCode.FAILURE.getCode());
+            responseDTO.setMessage(e.getMessage());
         }
 
-        return bookDataResponseDTO;
+        System.out.println("getBooks responseDTO: " + responseDTO.getMessage());
+        return responseDTO;
     }
 
     @PostMapping
@@ -72,6 +74,7 @@ public class BookStoreAPIController {
             responseDTO.setCode(ResponseCode.FAILURE.getCode());
             responseDTO.setMessage("Please check the input");
         }
+        System.out.println("saveBooks responseDTO: " + responseDTO.getMessage());
         return responseDTO;
     }
 }
