@@ -38,17 +38,18 @@ public class BookStoreAPIController {
                 responseDTO.setBookDataDTOList(bookDataDTOList);
                 responseDTO.setCode(ResponseCode.SUCCESS.getCode());
                 responseDTO.setMessage("Search Successful");
+                log.debug("Found {} books for author: {}", bookDataDTOList.size(), author);
             } else {
                 // Set Response Code and Message if no books found
                 responseDTO.setCode(ResponseCode.NOT_FOUND.getCode());
                 responseDTO.setMessage("No Books Found");
+                log.debug("No books found for author: {}", author);
             }
-            assert bookDataDTOList != null;
-            log.debug("Book Data List: {}", bookDataDTOList.size());
         } catch (Exception e) {
             // Set Response Code and Message if any exception occurs
+            log.error("Exception search books: {}", e.getMessage());
             responseDTO.setCode(ResponseCode.FAILURE.getCode());
-            responseDTO.setMessage(e.getMessage());
+            responseDTO.setMessage("An error occurred while searching for books");
         }
 
         log.debug("getBooks responseDTO: {}", responseDTO);
@@ -61,22 +62,25 @@ public class BookStoreAPIController {
         ResponseDTO responseDTO = new ResponseDTO();
         try {
             // Call Validate Book Data
-            boolean isValid = bookStoreAPIValidation.validateBookData(bookDataDTO);
-            if (isValid) {
+            if (bookStoreAPIValidation.validateBookData(bookDataDTO)) {
                 // Call Service to save book data
                 bookDataService.saveBookData(bookDataDTO);
                 // Set Response Code and Message
                 responseDTO.setCode(ResponseCode.SUCCESS.getCode());
                 responseDTO.setMessage("Book Data Saved Successfully");
+                log.debug("Book Data Saved Successfully");
             } else {
                 // Set Response Code and Message if invalid book data
                 responseDTO.setCode(ResponseCode.VALIDATION_FAILED.getCode());
                 responseDTO.setMessage("Invalid Book Data");
+                log.warn("Validation failed for book data: {}", bookDataDTO);
             }
         } catch (Exception e) {
             // Set Response Code and Message if any exception occurs
             responseDTO.setCode(ResponseCode.FAILURE.getCode());
-            responseDTO.setMessage("Please check the input");
+            responseDTO.setMessage("Failed to save book data. Please check your input");
+            log.error("Exception saving book data: {}", e.getMessage());
+
         }
         log.debug("saveBooks responseDTO: {}", responseDTO);
         return responseDTO;

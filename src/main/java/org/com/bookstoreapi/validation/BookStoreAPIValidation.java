@@ -51,7 +51,10 @@ public class BookStoreAPIValidation {
     private boolean isValidThaiDate(String dateStr) {
         try {
             String[] parts = dateStr.split("-");
-            if (parts.length != 3) return false;
+            if (parts.length != 3) {
+                log.warn("Invalid date format: {}. Expected format: DD-MM-YYYY", dateStr);
+                return false;
+            }
 
             int day = Integer.parseInt(parts[0]);
             int month = Integer.parseInt(parts[1]);
@@ -65,6 +68,7 @@ public class BookStoreAPIValidation {
             return true;
 
         } catch (Exception e) {
+            log.error("Error validating leap year: {}, Error: {}", dateStr, e.getMessage());
             return false;
         }
     }
