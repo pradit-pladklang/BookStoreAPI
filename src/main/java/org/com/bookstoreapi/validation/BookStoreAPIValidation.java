@@ -1,6 +1,8 @@
 package org.com.bookstoreapi.validation;
 
 import org.com.bookstoreapi.model.dto.BookDataDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -9,6 +11,8 @@ import java.time.format.DateTimeParseException;
 
 @Service
 public class BookStoreAPIValidation {
+
+    private static final Logger log = LoggerFactory.getLogger(BookStoreAPIValidation.class);
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
@@ -29,11 +33,39 @@ public class BookStoreAPIValidation {
                 publishLocalDate = publishLocalDate.minusYears(543);
                 int publishYear = publishLocalDate.getYear();
                 int currentYear = LocalDate.now().getYear();
-                return publishYear > 1000 && publishYear <= currentYear;// valid format
+
+                // Validate leap year
+                if (!isValidThaiDate(publishDate)) {
+                    return false;
+                }
+
+                // valid format
+                return publishYear > 1000 && publishYear <= currentYear;
             } catch (DateTimeParseException e) {
-                System.out.println("Invalid Date Format: " + bookDataDTO.getPublishedDate());
+                log.error("Invalid Date Format: {}", bookDataDTO.getPublishedDate());
                 return false; // invalid format
             }
+        }
+    }
+
+    private boolean isValidThaiDate(String dateStr) {
+        try {
+            String[] parts = dateStr.split("-");
+            if (parts.length != 3) return false;
+
+            int day = Integer.parseInt(parts[0]);
+            int month = Integer.parseInt(parts[1]);
+            int buddhistYear = Integer.parseInt(parts[2]);
+
+            // แปลงเป็น ค.ศ.
+            int christianYear = buddhistYear - 543;
+
+            // ตรวจสอบด้วย LocalDate
+            LocalDate.of(christianYear, month, day);
+            return true;
+
+        } catch (Exception e) {
+            return false;
         }
     }
 }

@@ -6,6 +6,8 @@ import org.com.bookstoreapi.model.dto.ResponseDTO;
 import org.com.bookstoreapi.model.enums.ResponseCode;
 import org.com.bookstoreapi.services.BookDataService;
 import org.com.bookstoreapi.validation.BookStoreAPIValidation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +17,8 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookStoreAPIController {
 
+    private static final Logger log = LoggerFactory.getLogger(BookStoreAPIController.class);
+
     @Autowired
     private BookDataService bookDataService;
     @Autowired
@@ -23,7 +27,7 @@ public class BookStoreAPIController {
     @GetMapping
     public Object getBooks(@RequestParam String author,
                            @RequestParam(defaultValue = "10") int maxResult) {
-        System.out.println("Author: " + author);
+        log.debug("getBooks Author: {}", author);
 
         BookDataResponseDTO responseDTO = new BookDataResponseDTO();
         try {
@@ -40,20 +44,20 @@ public class BookStoreAPIController {
                 responseDTO.setMessage("No Books Found");
             }
             assert bookDataDTOList != null;
-            System.out.println("Book Data List: " + bookDataDTOList.size());
+            log.debug("Book Data List: {}", bookDataDTOList.size());
         } catch (Exception e) {
             // Set Response Code and Message if any exception occurs
             responseDTO.setCode(ResponseCode.FAILURE.getCode());
             responseDTO.setMessage(e.getMessage());
         }
 
-        System.out.println("getBooks responseDTO: " + responseDTO.getMessage());
+        log.debug("getBooks responseDTO: {}", responseDTO);
         return responseDTO;
     }
 
     @PostMapping
     public Object saveBooks(@RequestBody BookDataDTO bookDataDTO) {
-        System.out.println("saveBooks called");
+        log.debug("saveBooks called with bookDataDTO: {}", bookDataDTO);
         ResponseDTO responseDTO = new ResponseDTO();
         try {
             // Call Validate Book Data
@@ -74,7 +78,7 @@ public class BookStoreAPIController {
             responseDTO.setCode(ResponseCode.FAILURE.getCode());
             responseDTO.setMessage("Please check the input");
         }
-        System.out.println("saveBooks responseDTO: " + responseDTO.getMessage());
+        log.debug("saveBooks responseDTO: {}", responseDTO);
         return responseDTO;
     }
 }
